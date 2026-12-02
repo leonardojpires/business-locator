@@ -40,14 +40,14 @@ function renderBusinesses(businesses) {
 
 async function loadBusinesses() {
     try {
-        const response = await fetch("/api/businesses", { cache: "no-store" });
+        const response = await fetch("/api/crawl", { cache: "no-store" });
         if (!response.ok) {
             throw new Error(`Request failed with status ${response.status}`);
         }
 
         const data = await response.json();
-        renderBusinesses(data.businesses);
-        statusElement.textContent = `Updated ${new Date(data.updatedAt).toLocaleTimeString()}`;
+        renderBusinesses(data.businesses ?? []);
+        statusElement.textContent = "Crawl finished";
     } catch (error) {
         console.error(error);
         statusElement.textContent = "Unable to load data";
@@ -57,4 +57,3 @@ async function loadBusinesses() {
 }
 
 loadBusinesses();
-setInterval(loadBusinesses, 5000);

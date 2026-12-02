@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, Building2, MapPin, Search } from "lucide-react";
 
 const apiBase = import.meta.env.VITE_API_URL || "";
@@ -16,7 +16,7 @@ export default function App() {
       try {
         const [healthResponse, businessResponse] = await Promise.all([
           fetch(`${apiBase}/health`, { cache: "no-store" }),
-          fetch(`${apiBase}/api/businesses`, { cache: "no-store" }),
+          fetch(`${apiBase}/api/crawl`, { cache: "no-store" }),
         ]);
         if (active) setStatus(healthResponse.ok ? "Connected" : "Unavailable");
         if (!businessResponse.ok) throw new Error("Business listing unavailable");
@@ -28,9 +28,8 @@ export default function App() {
         if (active) setLoading(false);
       }
     }
-    load();
-    const timer = setInterval(load, 15000);
-    return () => { active = false; clearInterval(timer); };
+    const timer = setTimeout(load, 0);
+    return () => { active = false; clearTimeout(timer); };
   }, []);
 
   const cities = useMemo(() => [...new Set(businesses.map((business) => business.city).filter(Boolean))].sort(), [businesses]);
@@ -58,7 +57,7 @@ export default function App() {
 
       <section className="directory">
         <div className="section-heading"><h2>Businesses</h2>{!loading && <span>{visibleBusinesses.length}</span>}</div>
-        {loading ? <p className="message">Loading businesses…</p> : status !== "Connected" ? <div className="message"><h3>Can’t connect to the API</h3><p>Check that the backend is running, then refresh this page.</p></div> : businesses.length === 0 ? <div className="message"><h3>No business listings available</h3><p>The API is responding, but it doesn’t currently provide a business listing endpoint.</p></div> : visibleBusinesses.length === 0 ? <p className="message">No businesses match your search.</p> : (
+        {loading ? <p className="message">Loading businesses…</p> : status !== "Connected" ? <div className="message"><h3>Can’t connect to the API</h3><p>Check that the backend is running, then refresh this page.</p></div> : businesses.length === 0 ? <div className="message"><h3>No business listings available</h3><p>The crawl returned no business listings.</p></div> : visibleBusinesses.length === 0 ? <p className="message">No businesses match your search.</p> : (
           <div className="business-list">{visibleBusinesses.map((business) => <article className="business-card" key={business.id || business.url || business.name}>
             <span className="business-icon"><Building2 size={19} /></span>
             <div className="business-info"><h3>{business.name || "Unnamed business"}</h3><p>{business.department || "Local business"}</p><span className="business-location"><MapPin size={14} />{business.city || business.address || "Location unavailable"}</span></div>

@@ -1,4 +1,4 @@
-import { log, PlaywrightCrawler } from "crawlee";
+import { Dictionary, log, PlaywrightCrawler } from "crawlee";
 import { router } from "./routes.crawler.js";
 
 // log.setLevel(log.LEVELS.DEBUG);
@@ -15,11 +15,14 @@ export class BusinessCrawler {
     constructor() {
         this.crawler = new PlaywrightCrawler({
             requestHandler: router,
-            maxRequestsPerCrawl: 10
+            maxRequestsPerCrawl: 50
         });
     }
 
     async crawl(url: string[]) {
         await this.crawler.run(url);
+
+        const { items } = await this.crawler.getData();
+        return items;
     }
 }
