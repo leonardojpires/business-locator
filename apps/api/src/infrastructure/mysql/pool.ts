@@ -1,4 +1,4 @@
-import { createPool } from "mysql2";
+import { createPool } from "mysql2/promise";
 import { databaseConfig } from "../../config/database.config.js";
 
 export const pool = createPool({

@@ -6,7 +6,7 @@ import { router } from "./routes.crawler.js";
 // log.debug('Setting up Crawler...');
 
 export interface IBusinessCrawler {
-    crawl(url: string[]): Promise<void>
+    crawl(url: string[]): Promise<Dictionary>
 }
 
 export class BusinessCrawler {
