@@ -3,51 +3,75 @@
   color: #202923;
   background: #f7f8f7;
   font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  --green: #34744c;
+  --muted: #59665d;
+  --line: #e0e6e0;
+  --tint: #edf4ee;
 }
+
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
 button, input, select { font: inherit; }
-.page { width: min(100% - 40px, 920px); margin: 0 auto; min-height: 100vh; }
-.header { height: 70px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e5e9e5; }
-.brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; letter-spacing: -.2px; }
-.brand-icon { width: 32px; height: 32px; display: grid; place-items: center; color: #fff; background: #34744c; border-radius: 8px; }
-.status { display: flex; align-items: center; gap: 7px; color: #758078; font-size: 12px; }
-.status > span { width: 7px; height: 7px; border-radius: 50%; background: #bd785f; }
-.status.online > span { background: #4a9661; }
-.intro { padding: 44px 0 23px; }
-.intro h1 { margin: 0; font-size: clamp(25px, 4vw, 32px); line-height: 1.25; letter-spacing: -.8px; font-weight: 650; }
-.intro p { margin: 8px 0 0; color: #707b73; font-size: 14px; }
-.controls { display: flex; gap: 12px; margin-bottom: 35px; }
-.search-box, .location-select { height: 46px; border: 1px solid #dfe5df; background: #fff; border-radius: 6px; display: flex; align-items: center; }
-.search-box { flex: 1; gap: 10px; padding: 0 13px; color: #7f8a82; }
-.search-box input { width: 100%; outline: 0; border: 0; background: transparent; color: #202923; font-size: 13px; }
-.search-box input::placeholder { color: #929c95; }
-.location-select { gap: 9px; padding: 0 11px; }
-.location-select span { font-size: 11px; color: #818b84; }
-.location-select select { min-width: 112px; border: 0; outline: 0; color: #344039; background: transparent; font-size: 12px; }
-.section-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 13px; }
-.section-heading h2 { margin: 0; font-size: 16px; font-weight: 600; }
-.section-heading > span { color: #78837b; font-size: 11px; }
-.business-list { display: grid; gap: 9px; }
-.business-card { display: flex; align-items: center; gap: 14px; min-height: 82px; padding: 14px 15px; background: #fff; border: 1px solid #e5e9e5; border-radius: 7px; }
-.business-icon { width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center; color: #4d7959; background: #edf4ee; border-radius: 7px; }
-.business-info { min-width: 0; flex: 1; }
-.business-info h3 { overflow: hidden; margin: 0; color: #26332a; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.business-info p { overflow: hidden; margin: 4px 0 7px; color: #758078; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.business-location { display: flex; align-items: center; gap: 4px; color: #818a83; font-size: 11px; }
-.business-location svg { flex: 0 0 auto; color: #729078; }
-.listing-link { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; color: #6e7c72; border-radius: 5px; }
-.listing-link:hover { color: #34744c; background: #f0f5f0; }
-.message { padding: 27px 18px; color: #707b73; background: #fff; border: 1px solid #e5e9e5; border-radius: 7px; font-size: 13px; }
-.message h3 { margin: 0 0 6px; color: #344039; font-size: 14px; font-weight: 600; }
-.message p { margin: 0; line-height: 1.55; }
-footer { margin-top: 48px; padding: 15px 0; border-top: 1px solid #e5e9e5; color: #939c95; font-size: 11px; }
-@media (max-width: 520px) {
-  .page { width: min(100% - 28px, 920px); }
-  .intro { padding-top: 34px; }
-  .controls { align-items: stretch; flex-direction: column; gap: 8px; margin-bottom: 27px; }
-  .location-select { justify-content: space-between; }
-  .location-select select { flex: 1; text-align: right; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.shell { width: min(100% - 48px, 1160px); margin-inline: auto; }
+.header { background: white; border-bottom: 1px solid var(--line); }
+.header-inner { min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; }
+.brand-icon, .business-icon { display: grid; place-items: center; border-radius: 6px; flex: none; }
+.brand-icon { width: 32px; height: 32px; background: var(--green); color: white; }
+.status { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 14px; }
+.status > span { width: 7px; height: 7px; border-radius: 50%; background: #8a958d; }
+.status[data-status="Connected"] > span { background: var(--green); }
+.status[data-status="Unavailable"] > span { background: #a74d32; }
+
+.page { padding-block: 36px 64px; }
+.intro { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); font-weight: 650; letter-spacing: -.035em; }
+.crawl-button { flex: none; padding: 10px 15px; border: 1px solid var(--green); border-radius: 6px; background: var(--green); color: white; font-size: 14px; font-weight: 600; cursor: pointer; }
+.crawl-button:hover:not(:disabled) { background: #285d3b; }
+.crawl-button:disabled { background: var(--tint); border-color: var(--line); color: var(--muted); cursor: wait; }
+
+.overview { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 26px; border: 1px solid var(--line); border-radius: 7px; background: white; }
+.overview > div { padding: 17px 22px; }
+.overview > div + div { border-left: 1px solid var(--line); }
+.overview dt { font-size: 14px; color: var(--muted); }
+.overview dd { margin: 4px 0 0; font-size: clamp(24px, 4vw, 34px); font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.directory { background: white; border: 1px solid var(--line); border-radius: 7px; }
+.directory-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 17px 20px; }
+.section-heading { display: flex; align-items: baseline; gap: 10px; }
+.section-heading h2 { margin: 0; font-size: 18px; font-weight: 650; }
+.section-heading > span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-box, .location-select { display: flex; align-items: center; gap: 8px; min-height: 40px; padding-inline: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
+.search-box:focus-within, .location-select:focus-within { outline: 2px solid var(--green); outline-offset: 2px; }
+.search-box input, .location-select select { min-width: 0; min-height: 38px; outline: none; border: 0; color: #202923; background: transparent; }
+.search-box input { width: 180px; }
+.location-select { position: relative; }
+.location-select select { appearance: none; padding-right: 22px; max-width: 185px; }
+.location-select svg { position: absolute; right: 9px; pointer-events: none; }
+
+.table-scroll { overflow-x: auto; border-radius: 0 0 7px 7px; }
+table { width: 100%; min-width: 550px; border-collapse: collapse; text-align: left; }
+th, td { padding: 13px 20px; border-top: 1px solid var(--line); }
+thead th { background: #f3f6f3; color: var(--muted); font-size: 14px; font-weight: 600; }
+tbody th { width: 38%; font-weight: 600; }
+tbody td { color: var(--muted); }
+tbody td:last-child { white-space: nowrap; font-size: 14px; }
+tbody tr:hover { background: #fafcf9; }
+.business-name { display: flex; align-items: center; gap: 10px; }
+.business-icon { width: 32px; height: 32px; background: var(--tint); color: var(--green); }
+a { color: #285d3b; text-underline-offset: 3px; }
+.notice { padding: 10px 20px; margin: 0; color: #8c402a; background: #fbf3ef; }
+tbody td.message { padding-block: 34px; font-size: 1rem; white-space: normal; }
+
+@media (max-width: 600px) {
+  .shell { width: calc(100% - 28px); }
+  .page { padding-top: 24px; }
+  .overview > div { padding: 12px; }
+  .directory-header { padding: 14px; }
+  .controls, .search-box { width: 100%; }
+  .search-box input { flex: 1; }
+  table:has(.message) { min-width: 0; }
+  table:has(.message) th { padding-inline: 8px; }
 }
