@@ -11,6 +11,7 @@ export class BusinessInfrastructure {
         try {
             await conn.beginTransaction();
 
+            // Temporarily logging each record
             console.log(records);
 
         } catch(error: unknown) {

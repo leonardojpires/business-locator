@@ -28,11 +28,14 @@ router.addHandler("DETAIL", async ({ request, page, log }) => {
   const name: string | null = await page
     .locator('[data-title="Nome"]')
     .textContent();
-  const address: string | null = await page
+  const full_address: string | null = await page
     .locator('[data-title="Morada"]')
-    .textContent();
+    .textContent()
+  const address = full_address
+    ?.replace("Como chegar", "")
+    .replace("AVEIRO", "")
+    .trim();
   const city: string | undefined = address
-                                    ?.split("Como chegar")[0]
                                     ?.split(",")
                                     .at(-2)
                                     ?.trim();
