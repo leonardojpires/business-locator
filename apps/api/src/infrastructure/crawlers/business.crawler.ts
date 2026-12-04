@@ -1,12 +1,13 @@
 import { Dictionary, log, PlaywrightCrawler } from "crawlee";
 import { router } from "./routes.crawler.js";
+import type { BusinessData } from "../../domain/entities/business.domain.js";
 
 // log.setLevel(log.LEVELS.DEBUG);
 
 // log.debug('Setting up Crawler...');
 
 export interface IBusinessCrawler {
-    crawl(url: string[]): Promise<Dictionary>
+    crawl(url: string[]): Promise<BusinessData[]>
 }
 
 export class BusinessCrawler {
