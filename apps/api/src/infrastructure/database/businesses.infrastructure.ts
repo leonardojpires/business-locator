@@ -17,6 +17,13 @@ export class DatabaseReadError extends Error {
     }
 }
 
+export class DatabaseWriteError extends Error {
+    constructor(options?: ErrorOptions) {
+        super("Failed to insert business records into the database", options);
+        this.name = "DatabaseWriteError";
+    }
+}
+
 export class BusinessInfrastructure {
     constructor(private pool: Pool) {};
 
@@ -45,6 +52,7 @@ export class BusinessInfrastructure {
             console.log("Records added sucessfuly!");
             await conn.commit();
         } catch(error: unknown) {
+            throw new  DatabaseWriteError({ cause: error });
             await conn.rollback();
         } finally {
             conn.release();
