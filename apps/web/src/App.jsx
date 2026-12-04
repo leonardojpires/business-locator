@@ -127,9 +127,23 @@ export default function App() {
                     <td>{business.url ? <a href={business.url} target="_blank" rel="noreferrer" aria-label={`View source for ${business.name || "unnamed business"}`}>View source</a> : "—"}</td>
                   </tr>
                 ))}
-                {!visibleBusinesses.length && (
+                {running && !hasResults && (
+                  <tr><td className="loading-cell" colSpan={4}>
+                    <div className="loading-state" role="status" aria-live="polite" aria-label="Loading business listings">
+                      <div className="loading-orbit" aria-hidden="true"><span /><span /><span /><MapPin size={21} /></div>
+                      <div className="loading-copy">
+                        <strong>Finding local businesses</strong>
+                        <span>Gathering listings and getting your directory ready…</span>
+                      </div>
+                      <div className="skeleton-list" aria-hidden="true">
+                        {[0, 1, 2].map((item) => <div className="skeleton-row" key={item}><i /><span /><span /><span /></div>)}
+                      </div>
+                    </div>
+                  </td></tr>
+                )}
+                {!visibleBusinesses.length && !running && (
                   <tr><td className="message" colSpan={4} aria-live="polite">
-                    {running && !hasResults ? "Looking for business listings…" : businesses.length ? "No listings match your filters." : crawlState === "complete" ? "The crawl returned no business listings." : "No listings available."}
+                    {businesses.length ? "No listings match your filters." : crawlState === "complete" ? "The crawl returned no business listings." : "No listings available."}
                   </td></tr>
                 )}
               </tbody>
