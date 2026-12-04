@@ -17,10 +17,17 @@ export class BusinessCrawlerService {
         "A URL is required to proceed with the crawling process.",
       );
 
-    const businesses = await this.businessCrawlerRepository.crawl(url);
+    let records = await this.businessInfrastructureRepository.readRecords();
 
-    await this.businessInfrastructureRepository.saveRecords(businesses);
+    if (!records || records?.length === 0) {
+      console.log("No logs in the database. Crawling...")
+      const businesses = await this.businessCrawlerRepository.crawl(url);
+      await this.businessInfrastructureRepository.saveRecords(businesses);
+      console.log("Crawling complete!")
+      return businesses;
+    }
+    console.log("There are logs in the database.");
 
-    return businesses;
+    return records;
   }
 }

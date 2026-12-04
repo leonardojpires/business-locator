@@ -1,5 +1,5 @@
 import type { Dictionary } from "crawlee";
-import type { Pool } from "mysql2/promise";
+import { RowDataPacket, type Pool } from "mysql2/promise";
 import { BusinessData } from "../../domain/entities/business.domain.js";
 
 
@@ -32,6 +32,22 @@ export class BusinessInfrastructure {
             await conn.commit();
         } catch(error: unknown) {
             await conn.rollback();
+        } finally {
+            conn.release();
+        }
+    }
+
+    async readRecords() {
+        const conn = await this.pool.getConnection();
+
+        try {
+            const [rows] = await conn.execute<RowDataPacket[]>(
+                "SELECT * FROM records"
+            );
+
+            return rows;
+        } catch(error: unknown) {
+            console.log(error);
         } finally {
             conn.release();
         }
