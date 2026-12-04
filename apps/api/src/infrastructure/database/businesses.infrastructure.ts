@@ -27,6 +27,7 @@ export class BusinessInfrastructure {
                         added_on
                     ]
                 )
+                console.log("Records added sucessfuly!");
             }
             await conn.commit();
         } catch(error: unknown) {

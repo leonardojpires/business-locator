@@ -19,7 +19,7 @@ export class BusinessCrawlerService {
 
     const businesses = await this.businessCrawlerRepository.crawl(url);
 
-    this.businessInfrastructureRepository.saveRecords(businesses);
+    await this.businessInfrastructureRepository.saveRecords(businesses);
 
     return businesses;
   }
