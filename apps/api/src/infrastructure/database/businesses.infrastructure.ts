@@ -1,12 +1,26 @@
 import type { Dictionary } from "crawlee";
-import { RowDataPacket, type Pool } from "mysql2/promise";
+import { type Pool, type PoolConnection, type RowDataPacket } from "mysql2/promise";
 import { BusinessData } from "../../domain/entities/business.domain.js";
 
+export interface NewBusinessData {
+  url: string;
+  name: string | null;
+  address: string | null;
+  city: string | null;
+  department: string | null;
+}
+
+export class DatabaseReadError extends Error {
+    constructor(options?: ErrorOptions) {
+        super("Failed to read business records from the database.", options);
+        this.name = "DatabaseReadError";
+    }
+}
 
 export class BusinessInfrastructure {
     constructor(private pool: Pool) {};
 
-    async saveRecords(records: BusinessData[]) {
+    async saveRecords(records: NewBusinessData[]) {
         const conn = await this.pool.getConnection();
 
         try {
@@ -27,8 +41,8 @@ export class BusinessInfrastructure {
                         added_on
                     ]
                 )
-                console.log("Records added sucessfuly!");
             }
+            console.log("Records added sucessfuly!");
             await conn.commit();
         } catch(error: unknown) {
             await conn.rollback();
@@ -37,19 +51,20 @@ export class BusinessInfrastructure {
         }
     }
 
-    async readRecords() {
-        const conn = await this.pool.getConnection();
+    async readRecords(): Promise<RowDataPacket[]> {
+        let conn: PoolConnection | undefined;
 
         try {
+            conn = await this.pool.getConnection();
             const [rows] = await conn.execute<RowDataPacket[]>(
                 "SELECT * FROM records"
             );
 
             return rows;
         } catch(error: unknown) {
-            console.log(error);
+            throw new DatabaseReadError({ cause: error });
         } finally {
-            conn.release();
+            conn?.release();
         }
     }
 }

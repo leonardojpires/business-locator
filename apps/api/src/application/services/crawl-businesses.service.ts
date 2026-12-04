@@ -1,6 +1,6 @@
 import type { Business } from "../../domain/entities/business.domain.js";
-import { IBusinessCrawler } from "../../infrastructure/crawlers/business.crawler.js";
-import type { BusinessInfrastructure } from "../../infrastructure/database/businesses.infrastructure.js";
+import type { IBusinessCrawler } from "../../infrastructure/crawlers/business.crawler.js";
+import type { BusinessInfrastructure, NewBusinessData } from "../../infrastructure/database/businesses.infrastructure.js";
 
 export class BusinessCrawlerService {
   constructor(
@@ -21,8 +21,19 @@ export class BusinessCrawlerService {
 
     if (!records || records?.length === 0) {
       console.log("No logs in the database. Crawling...")
-      const businesses = await this.businessCrawlerRepository.crawl(url);
+
+      const items = await this.businessCrawlerRepository.crawl(url);
+
+      const businesses: NewBusinessData[] = items.map((item) => ({
+        url: item.url,
+        name: item.name,
+        address: item.address,
+        city: item.city,
+        department: item.department
+      }));
+
       await this.businessInfrastructureRepository.saveRecords(businesses);
+      
       console.log("Crawling complete!")
       return businesses;
     }

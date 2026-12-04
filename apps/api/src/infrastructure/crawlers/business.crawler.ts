@@ -7,10 +7,10 @@ import type { BusinessData } from "../../domain/entities/business.domain.js";
 // log.debug('Setting up Crawler...');
 
 export interface IBusinessCrawler {
-    crawl(url: string[]): Promise<BusinessData[]>
+    crawl(url: string[]): Promise<Dictionary[]>
 }
 
-export class BusinessCrawler {
+export class BusinessCrawler implements IBusinessCrawler {
     private readonly crawler: PlaywrightCrawler;
 
     constructor() {
@@ -20,7 +20,7 @@ export class BusinessCrawler {
         });
     }
 
-    async crawl(url: string[]) {
+    async crawl(url: string[]): Promise<Dictionary[]> {
         await this.crawler.run(url);
 
         const { items } = await this.crawler.getData();
