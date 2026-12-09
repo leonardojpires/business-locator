@@ -63,8 +63,6 @@ export class BusinessCrawlerService {
         department: item.department,
       }));
 
-      await this.businessInfrastructureRepository.saveRecords(businesses);
-
       console.log("Crawling complete!");
       return businesses;
   }
