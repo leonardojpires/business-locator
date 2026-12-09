@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Building2, ChevronDown, MapPin, Search } from "lucide-react";
 
 const apiBase = import.meta.env.VITE_API_URL || "";
@@ -11,6 +11,9 @@ export default function App() {
   const [run, setRun] = useState(0);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState(allLocations);
+  const [sort, setSort] = useState({ key: "name", direction: "asc" });
+  const [locationOpen, setLocationOpen] = useState(false);
+  const locationRef = useRef(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,6 +53,20 @@ export default function App() {
     };
   }, [run]);
 
+  useEffect(() => {
+    function closeOnOutsideClick(event) {
+      if (!locationRef.current?.contains(event.target)) setLocationOpen(false);
+    }
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setLocationOpen(false);
+    }
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
   const cities = useMemo(() => [...new Set(businesses.map(({ city }) => city).filter(Boolean))].sort(), [businesses]);
   const activityCount = new Set(businesses.map(({ department }) => department).filter(Boolean)).size;
   const visibleBusinesses = useMemo(() => {
@@ -57,8 +74,12 @@ export default function App() {
     return businesses.filter((business) => {
       const searchable = [business.name, business.address, business.city, business.department].filter(Boolean).join(" ").toLowerCase();
       return searchable.includes(term) && (city === allLocations || business.city === city);
-    }).sort((a, b) => (a.name || "").localeCompare(b.name || ""));
-  }, [businesses, city, query]);
+    }).sort((a, b) => {
+      const left = sort.key === "location" ? (a.city || a.address) : a[sort.key];
+      const right = sort.key === "location" ? (b.city || b.address) : b[sort.key];
+      return String(left || "").localeCompare(String(right || ""), undefined, { numeric: true, sensitivity: "base" }) * (sort.direction === "asc" ? 1 : -1);
+    });
+  }, [businesses, city, query, sort]);
 
   const running = crawlState === "running";
   const hasResults = businesses.length > 0 || crawlState === "complete";
@@ -67,6 +88,24 @@ export default function App() {
     setStatus("Checking");
     setCrawlState("running");
     setRun((value) => value + 1);
+  }
+
+  function changeSort(key) {
+    setSort((current) => ({
+      key,
+      direction: current.key === key && current.direction === "asc" ? "desc" : "asc",
+    }));
+  }
+
+  function sortHeading(label, key) {
+    const active = sort.key === key;
+    return (
+      <th scope="col" aria-sort={active ? (sort.direction === "asc" ? "ascending" : "descending") : "none"}>
+        <button type="button" className="sort-button" onClick={() => changeSort(key)}>
+          {label}<span className={`sort-indicator${active ? " active" : ""}`} aria-hidden="true">{active ? (sort.direction === "asc" ? "↑" : "↓") : "↕"}</span>
+        </button>
+      </th>
+    );
   }
 
   return (
@@ -103,21 +142,26 @@ export default function App() {
                 <Search size={18} aria-hidden="true" />
                 <input aria-label="Search businesses" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search businesses…" />
               </label>
-              <label className="location-select">
+              <div className="location-select" ref={locationRef}>
                 <span>Location</span>
-                <select value={city} onChange={(event) => setCity(event.target.value)}>
-                  <option>{allLocations}</option>
-                  {cities.map((item) => <option key={item}>{item}</option>)}
-                </select>
-                <ChevronDown size={16} aria-hidden="true" />
-              </label>
+                <button type="button" className="location-trigger" aria-haspopup="listbox" aria-expanded={locationOpen} onClick={() => setLocationOpen((open) => !open)}>
+                  <span>{city}</span><ChevronDown size={16} aria-hidden="true" />
+                </button>
+                {locationOpen && <div className="location-options" role="listbox" aria-label="Choose a location">
+                  {[allLocations, ...cities].map((item) => (
+                    <button type="button" role="option" aria-selected={city === item} className={`location-option${city === item ? " selected" : ""}`} key={item} onClick={() => { setCity(item); setLocationOpen(false); }}>
+                      {item}
+                    </button>
+                  ))}
+                </div>}
+              </div>
             </div>
           </div>
 
           {crawlState === "failed" && <p className="notice" role="status">The crawl failed. Use Run crawl to try again.</p>}
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Business listings table">
             <table>
-              <thead><tr><th scope="col">Business</th><th scope="col">Activity</th><th scope="col">Location</th><th scope="col">Source</th></tr></thead>
+              <thead><tr>{sortHeading("Business", "name")}{sortHeading("Activity", "department")}{sortHeading("Location", "location")}{sortHeading("Source", "url")}</tr></thead>
               <tbody>
                 {visibleBusinesses.map((business) => (
                   <tr key={business.id ?? business.url ?? business.name}>
