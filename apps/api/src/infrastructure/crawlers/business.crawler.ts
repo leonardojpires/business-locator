@@ -16,7 +16,7 @@ export class BusinessCrawler implements IBusinessCrawler {
     constructor() {
         this.crawler = new PlaywrightCrawler({
             requestHandler: router,
-            maxRequestsPerCrawl: 50
+            maxRequestsPerCrawl: 100
         });
     }
 

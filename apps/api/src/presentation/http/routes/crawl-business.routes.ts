@@ -13,6 +13,7 @@ const crawlBusinessRepository = new BusinessCrawler();
 const crawlBusinessService = new BusinessCrawlerService(crawlBusinessRepository, businessInfrastructure);
 const crawlBusinessController = new CrawlingBusinessController(crawlBusinessService);
 
-crawlBusinessRoute.get("/", crawlBusinessController.crawl);
+crawlBusinessRoute.get("/", crawlBusinessController.loadBusinesses);
+crawlBusinessRoute.get("/crawl", crawlBusinessController.crawl);
 
 export default crawlBusinessRoute;

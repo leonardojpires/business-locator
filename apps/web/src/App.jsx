@@ -8,7 +8,6 @@ export default function App() {
   const [businesses, setBusinesses] = useState([]);
   const [status, setStatus] = useState("Checking");
   const [crawlState, setCrawlState] = useState("running");
-  const [run, setRun] = useState(0);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState(allLocations);
   const [sort, setSort] = useState({ key: "name", direction: "asc" });
@@ -18,40 +17,37 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
     const options = { cache: "no-store", signal: controller.signal };
-    const timer = setTimeout(() => {
-      async function checkHealth() {
-        try {
-          const response = await fetch(`${apiBase}/health`, options);
-          if (!controller.signal.aborted) setStatus(response.ok ? "Connected" : "Unavailable");
-        } catch {
-          if (!controller.signal.aborted) setStatus("Unavailable");
-        }
+    async function checkHealth() {
+      try {
+        const response = await fetch(`${apiBase}/health`, options);
+        if (!controller.signal.aborted) setStatus(response.ok ? "Connected" : "Unavailable");
+      } catch {
+        if (!controller.signal.aborted) setStatus("Unavailable");
       }
+    }
 
-      async function crawl() {
-        try {
-          const response = await fetch(`${apiBase}/api/crawl`, options);
-          if (!response.ok) throw new Error("Crawl failed");
-          const data = await response.json();
-          if (controller.signal.aborted) return;
-          const rows = Array.isArray(data) ? data : data?.businesses;
-          setBusinesses(Array.isArray(rows) ? rows : []);
-          setCity(allLocations);
-          setCrawlState("complete");
-        } catch {
-          if (!controller.signal.aborted) setCrawlState("failed");
-        }
+    async function loadBusinesses() {
+      try {
+        const response = await fetch(`${apiBase}/api/crawl`, options);
+        if (!response.ok) throw new Error("Failed to load businesses");
+        const data = await response.json();
+        if (controller.signal.aborted) return;
+        const rows = Array.isArray(data) ? data : data?.businesses;
+        setBusinesses(Array.isArray(rows) ? rows : []);
+        setCity(allLocations);
+        setCrawlState("complete");
+      } catch {
+        if (!controller.signal.aborted) setCrawlState("failed");
       }
+    }
 
-      checkHealth();
-      crawl();
-    }, 0);
+    checkHealth();
+    loadBusinesses();
 
     return () => {
-      clearTimeout(timer);
       controller.abort();
     };
-  }, [run]);
+  }, []);
 
   useEffect(() => {
     function closeOnOutsideClick(event) {
@@ -84,10 +80,21 @@ export default function App() {
   const running = crawlState === "running";
   const hasResults = businesses.length > 0 || crawlState === "complete";
 
-  function refresh() {
-    setStatus("Checking");
+  async function refresh() {
     setCrawlState("running");
-    setRun((value) => value + 1);
+    try {
+      const response = await fetch(`${apiBase}/api/crawl/crawl`, {
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Crawl failed");
+      const data = await response.json();
+      const rows = Array.isArray(data) ? data : data?.businesses;
+      setBusinesses(Array.isArray(rows) ? rows : []);
+      setCity(allLocations);
+      setCrawlState("complete");
+    } catch {
+      setCrawlState("failed");
+    }
   }
 
   function changeSort(key) {
