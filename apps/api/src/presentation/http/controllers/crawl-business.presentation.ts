@@ -12,9 +12,7 @@ export class CrawlingBusinessController {
 
   loadBusinesses = async (_req: Request, res: Response) => {
     try {
-      const businesses = await this.businessCrawlerService.loadBusinesses([
-        "https://www.infoempresas.com.pt/Distrito_AVEIRO.html",
-      ]);
+      const businesses = await this.businessCrawlerService.loadBusinesses();
 
       return res.status(201).json({
         businesses,

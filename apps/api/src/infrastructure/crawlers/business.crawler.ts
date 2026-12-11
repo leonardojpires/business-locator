@@ -1,6 +1,6 @@
-import { Dictionary, log, PlaywrightCrawler } from "crawlee";
+import { Dictionary, log, PlaywrightCrawler, RequestQueue } from "crawlee";
 import { router } from "./routes.crawler.js";
-import type { BusinessData } from "../../domain/entities/business.domain.js";
+import { request } from "node:http";
 
 // log.setLevel(log.LEVELS.DEBUG);
 
@@ -11,19 +11,28 @@ export interface IBusinessCrawler {
 }
 
 export class BusinessCrawler implements IBusinessCrawler {
-    private readonly crawler: PlaywrightCrawler;
+    private readonly requestQueue: Promise<RequestQueue>;
 
     constructor() {
-        this.crawler = new PlaywrightCrawler({
-            requestHandler: router,
-            maxRequestsPerCrawl: 100
-        });
+        this.requestQueue = RequestQueue.open("new-infoempresas-aveiro");
     }
 
-    async crawl(url: string[]): Promise<Dictionary[]> {
-        await this.crawler.run(url);
+    async crawl(urls: string[]): Promise<Dictionary[]> {
+        const requestQueue = await this.requestQueue;
 
-        const { items } = await this.crawler.getData();
+        await requestQueue.addRequests(urls.map((url) => ({
+            url
+        })));
+
+        const crawler = new PlaywrightCrawler({
+            requestQueue,
+            requestHandler: router,
+            maxRequestsPerCrawl: 30
+        });
+
+        await crawler.run();
+
+        const { items } = await crawler.getData();
         return items;
     }
 }

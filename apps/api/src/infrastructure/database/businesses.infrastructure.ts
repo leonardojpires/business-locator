@@ -28,9 +28,9 @@ export class BusinessInfrastructure {
     constructor(private pool: Pool) {};
 
     async saveRecords(records: NewBusinessData[]) {
-        
+        let conn: PoolConnection | undefined;
         try {
-            const conn = await this.pool.getConnection();
+            conn = await this.pool.getConnection();
             await conn.beginTransaction();
 
             const added_on = new Date();
@@ -52,10 +52,10 @@ export class BusinessInfrastructure {
             console.log("Records added sucessfuly!");
             await conn.commit();
         } catch(error: unknown) {
-            await conn.rollback();
+            await conn?.rollback();
             throw new  DatabaseWriteError({ cause: error });
         } finally {
-            conn.release();
+            conn?.release();
         }
     }
 
