@@ -40,7 +40,19 @@ export class BusinessCrawlerService {
         department: item.department,
       }));
 
-      await this.businessInfrastructureRepository.saveRecords(businesses);
+      const existingUrlsObject = await this.businessInfrastructureRepository.findExistingUrls();
+      const existingUrls = existingUrlsObject.map((business) => business.url);
+
+      const seenUrls = new Set(existingUrls);
+
+      const newBusinesses = businesses.filter((business) => {
+        if (seenUrls.has(business.url)) return false;
+
+        seenUrls.add(business.url);
+        return true;
+      })
+
+      await this.businessInfrastructureRepository.saveRecords(newBusinesses);
 
       return businesses;
   }

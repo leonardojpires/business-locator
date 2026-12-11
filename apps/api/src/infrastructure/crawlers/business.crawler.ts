@@ -14,7 +14,7 @@ export class BusinessCrawler implements IBusinessCrawler {
     private readonly requestQueue: Promise<RequestQueue>;
 
     constructor() {
-        this.requestQueue = RequestQueue.open("new-infoempresas-aveiro");
+        this.requestQueue = RequestQueue.open("c-new-infoempresas-aveiro");
     }
 
     async crawl(urls: string[]): Promise<Dictionary[]> {
