@@ -17,7 +17,8 @@ export class BusinessCrawlerService {
   async loadBusinesses() {
     let records = await this.businessInfrastructureRepository.readRecords();
 
-    if (!records || records.length === 0) console.log("There are logs in the database.");
+    if (!records || records.length === 0)
+      console.log("There are logs in the database.");
 
     return records;
   }
@@ -27,33 +28,39 @@ export class BusinessCrawlerService {
       throw new Error(
         "A URL is required to proceed with the crawling process.",
       );
-      
-      console.log("No logs in the database. Crawling...");
 
-      const items = await this.businessCrawlerRepository.crawl(url);
+    console.log("No logs in the database. Crawling...");
 
-      const businesses: NewBusinessData[] = items.map((item) => ({
-        url: item.url,
-        name: item.name,
-        address: item.address,
-        city: item.city,
-        department: item.department,
-      }));
+    const existingUrlsObject =
+      await this.businessInfrastructureRepository.findExistingUrls();
+    const existingUrls = existingUrlsObject.map((business) => business.url);
 
-      const existingUrlsObject = await this.businessInfrastructureRepository.findExistingUrls();
-      const existingUrls = existingUrlsObject.map((business) => business.url);
+    const seenUrls = new Set(existingUrls);
 
-      const seenUrls = new Set(existingUrls);
+    const items = await this.businessCrawlerRepository.crawl(url);
 
-      const newBusinesses = businesses.filter((business) => {
-        if (seenUrls.has(business.url)) return false;
+    const businesses: NewBusinessData[] = items.map((item) => ({
+      url: item.url,
+      name: item.name,
+      address: item.address,
+      city: item.city,
+      department: item.department,
+    }));
 
-        seenUrls.add(business.url);
-        return true;
-      })
+    const newBusinesses = businesses.filter((business) => {
+      if (seenUrls.has(business.url)) return false;
 
-      await this.businessInfrastructureRepository.saveRecords(newBusinesses);
+      seenUrls.add(business.url);
+      return true;
+    });
 
-      return businesses;
+    // console.log({
+    //   scrapedItems: items.length,
+    //   existingUrls: existingUrls.length,
+    //   newBusinesses: newBusinesses.length,
+    // });
+
+    await this.businessInfrastructureRepository.saveRecords(newBusinesses);
+    return newBusinesses;
   }
 }

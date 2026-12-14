@@ -1,0 +1,2 @@
+ALTER TABLE records
+MODIFY COLUMN department VARCHAR(255);

@@ -87,7 +87,13 @@ export default function App() {
         cache: "no-store",
       });
       if (!response.ok) throw new Error("Crawl failed");
-      const data = await response.json();
+
+      const recordsResponse = await fetch(`${apiBase}/api/crawl`, {
+        cache: "no-store",
+      });
+      if (!recordsResponse.ok) throw new Error("Failed to reload businesses");
+
+      const data = await recordsResponse.json();
       const rows = Array.isArray(data) ? data : data?.businesses;
       setBusinesses(Array.isArray(rows) ? rows : []);
       setCity(allLocations);
