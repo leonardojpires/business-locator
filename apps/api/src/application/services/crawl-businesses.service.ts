@@ -1,4 +1,3 @@
-import type { Business } from "../../domain/entities/business.domain.js";
 import type { IBusinessCrawler } from "../../infrastructure/crawlers/business.crawler.js";
 import type {
   BusinessInfrastructure,
@@ -14,11 +13,16 @@ export class BusinessCrawlerService {
     this.businessInfrastructureRepository = businessInfrastructureRepository;
   }
 
-  async loadBusinesses() {
-    let records = await this.businessInfrastructureRepository.readRecords();
+  async loadTotalBusiness() {
+    let totalRecords = await this.businessInfrastructureRepository.readTotalRows();
 
-    if (!records || records.length === 0)
-      console.log("There are logs in the database.");
+    return totalRecords;
+  }
+
+  async loadBusinesses(limit: number, offset: number) {
+    let records = await this.businessInfrastructureRepository.readRecords(limit, offset);
+
+    // if (!records || records.length === 0) console.log("There are logs in the database.");
 
     return records;
   }

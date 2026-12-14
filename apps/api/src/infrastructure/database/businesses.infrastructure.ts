@@ -1,10 +1,8 @@
-import type { Dictionary } from "crawlee";
 import {
   type Pool,
   type PoolConnection,
   type RowDataPacket,
 } from "mysql2/promise";
-import { BusinessData } from "../../domain/entities/business.domain.js";
 
 export interface NewBusinessData {
   url: string;
@@ -63,13 +61,37 @@ export class BusinessInfrastructure {
     }
   }
 
-  async readRecords(): Promise<RowDataPacket[]> {
+  async readTotalRows() {
+    let conn: PoolConnection | undefined;
+    
+    try {
+      conn = await this.pool.getConnection();
+      const [rows] = await conn.execute<RowDataPacket[]>(
+        'SELECT COUNT(*) AS total_items FROM records'
+      );
+
+      const totalItems = Number(rows[0]?.total_items);
+
+      return totalItems;
+    } catch(error: unknown) {
+      throw new DatabaseReadError({ cause: error });
+    } finally {
+      conn?.release();
+    }
+  }
+
+  async readRecords(limit: number, offset: number): Promise<RowDataPacket[]> {
     let conn: PoolConnection | undefined;
 
     try {
       conn = await this.pool.getConnection();
       const [rows] = await conn.execute<RowDataPacket[]>(
-        "SELECT * FROM records",
+        `SELECT * 
+        FROM records
+        ORDER BY name
+        LIMIT ? OFFSET ?
+        `,
+        [limit, offset]
       );
 
       return rows;

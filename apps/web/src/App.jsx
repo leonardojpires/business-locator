@@ -3,7 +3,7 @@ import { Building2, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search } fro
 
 const apiBase = import.meta.env.VITE_API_URL || "";
 const allLocations = "All locations";
-const pageSize = 10;
+const pageSize = 20;
 
 export default function App() {
   const [businesses, setBusinesses] = useState([]);
@@ -13,6 +13,14 @@ export default function App() {
   const [city, setCity] = useState(allLocations);
   const [sort, setSort] = useState({ key: "name", direction: "asc" });
   const [page, setPage] = useState(1);
+  const [reload, setReload] = useState(0);
+  const [pagination, setPagination] = useState({
+    pageSize,
+    totalItems: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
   const [locationOpen, setLocationOpen] = useState(false);
   const locationRef = useRef(null);
 
@@ -30,13 +38,20 @@ export default function App() {
 
     async function loadBusinesses() {
       try {
-        const response = await fetch(`${apiBase}/api/crawl`, options);
+        setCrawlState("running");
+        const response = await fetch(`${apiBase}/api/crawl?page=${page}&pageSize=${pageSize}`, options);
         if (!response.ok) throw new Error("Failed to load businesses");
         const data = await response.json();
         if (controller.signal.aborted) return;
-        const rows = Array.isArray(data) ? data : data?.businesses;
+        const rows = data?.businesses;
         setBusinesses(Array.isArray(rows) ? rows : []);
-        setCity(allLocations);
+        setPagination({
+          pageSize: data?.pagination?.pageSize ?? pageSize,
+          totalItems: data?.pagination?.totalItems ?? 0,
+          totalPages: data?.pagination?.totalPages ?? 0,
+          hasNextPage: Boolean(data?.pagination?.hasNextPage),
+          hasPreviousPage: Boolean(data?.pagination?.hasPreviousPage),
+        });
         setCrawlState("complete");
       } catch {
         if (!controller.signal.aborted) setCrawlState("failed");
@@ -49,7 +64,7 @@ export default function App() {
     return () => {
       controller.abort();
     };
-  }, []);
+  }, [page, reload]);
 
   useEffect(() => {
     function closeOnOutsideClick(event) {
@@ -81,11 +96,10 @@ export default function App() {
 
   const running = crawlState === "running";
   const hasResults = businesses.length > 0 || crawlState === "complete";
-  const pageCount = Math.max(1, Math.ceil(visibleBusinesses.length / pageSize));
-  const currentPage = Math.min(page, pageCount);
-  const pageBusinesses = visibleBusinesses.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-  const firstResult = visibleBusinesses.length ? (currentPage - 1) * pageSize + 1 : 0;
-  const lastResult = Math.min(currentPage * pageSize, visibleBusinesses.length);
+  const pageCount = pagination.totalPages;
+  const currentPage = page;
+  const firstResult = pagination.totalItems ? (currentPage - 1) * pagination.pageSize + 1 : 0;
+  const lastResult = Math.min(currentPage * pagination.pageSize, pagination.totalItems);
 
   async function refresh() {
     setCrawlState("running");
@@ -94,17 +108,9 @@ export default function App() {
         cache: "no-store",
       });
       if (!response.ok) throw new Error("Crawl failed");
-
-      const recordsResponse = await fetch(`${apiBase}/api/crawl`, {
-        cache: "no-store",
-      });
-      if (!recordsResponse.ok) throw new Error("Failed to reload businesses");
-
-      const data = await recordsResponse.json();
-      const rows = Array.isArray(data) ? data : data?.businesses;
-      setBusinesses(Array.isArray(rows) ? rows : []);
       setCity(allLocations);
-      setCrawlState("complete");
+      setPage(1);
+      setReload((value) => value + 1);
     } catch {
       setCrawlState("failed");
     }
@@ -156,7 +162,7 @@ export default function App() {
           <div className="directory-header">
             <div className="section-heading">
               <h2 id="listings-title">Listings</h2>
-              {hasResults && <span>{firstResult}–{lastResult} of {visibleBusinesses.length} matching</span>}
+              {hasResults && <span>{visibleBusinesses.length} shown on this page · {pagination.totalItems} total</span>}
             </div>
             <div className="controls">
               <label className="search-box">
@@ -180,11 +186,25 @@ export default function App() {
           </div>
 
           {crawlState === "failed" && <p className="notice" role="status">The crawl failed. Use Run crawl to try again.</p>}
+          {pageCount > 1 && (
+            <nav className="pagination pagination-top" aria-label="Listings pages, top">
+              <span className="pagination-summary">Showing {firstResult}–{lastResult} of {pagination.totalItems}</span>
+              <div className="pagination-controls">
+                <button type="button" className="page-button page-arrow" aria-label="Previous page" disabled={running || !pagination.hasPreviousPage} onClick={() => setPage(currentPage - 1)}>
+                  <ChevronLeft size={17} aria-hidden="true" /><span>Previous</span>
+                </button>
+                <span className="page-indicator" aria-live="polite">Page {currentPage} of {pageCount}</span>
+                <button type="button" className="page-button page-arrow" aria-label="Next page" disabled={running || !pagination.hasNextPage} onClick={() => setPage(currentPage + 1)}>
+                  <span>Next</span><ChevronRight size={17} aria-hidden="true" />
+                </button>
+              </div>
+            </nav>
+          )}
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Business listings table">
             <table>
               <thead><tr>{sortHeading("Business", "name")}{sortHeading("Activity", "department")}{sortHeading("Location", "location")}{sortHeading("Source", "url")}</tr></thead>
               <tbody>
-                {pageBusinesses.map((business) => (
+                {visibleBusinesses.map((business) => (
                   <tr key={business.id ?? business.url ?? business.name}>
                     <th scope="row"><span className="business-name"><span className="business-icon"><Building2 size={17} aria-hidden="true" /></span>{business.name || "Unnamed business"}</span></th>
                     <td>{business.department || "—"}</td>
@@ -214,15 +234,15 @@ export default function App() {
               </tbody>
             </table>
           </div>
-          {visibleBusinesses.length > pageSize && (
+          {pageCount > 1 && (
             <nav className="pagination" aria-label="Listings pages">
-              <span className="pagination-summary">Showing {firstResult}–{lastResult} of {visibleBusinesses.length}</span>
+              <span className="pagination-summary">Showing {firstResult}–{lastResult} of {pagination.totalItems}</span>
               <div className="pagination-controls">
-                <button type="button" className="page-button page-arrow" aria-label="Previous page" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
+                <button type="button" className="page-button page-arrow" aria-label="Previous page" disabled={running || !pagination.hasPreviousPage} onClick={() => setPage(currentPage - 1)}>
                   <ChevronLeft size={17} aria-hidden="true" /><span>Previous</span>
                 </button>
                 <span className="page-indicator" aria-live="polite">Page {currentPage} of {pageCount}</span>
-                <button type="button" className="page-button page-arrow" aria-label="Next page" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>
+                <button type="button" className="page-button page-arrow" aria-label="Next page" disabled={running || !pagination.hasNextPage} onClick={() => setPage(currentPage + 1)}>
                   <span>Next</span><ChevronRight size={17} aria-hidden="true" />
                 </button>
               </div>
