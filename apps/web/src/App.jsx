@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Building2, ChevronDown, MapPin, Search } from "lucide-react";
+import { Building2, ChevronDown, ChevronLeft, ChevronRight, MapPin, Search } from "lucide-react";
 
 const apiBase = import.meta.env.VITE_API_URL || "";
 const allLocations = "All locations";
+const pageSize = 10;
 
 export default function App() {
   const [businesses, setBusinesses] = useState([]);
@@ -11,6 +12,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [city, setCity] = useState(allLocations);
   const [sort, setSort] = useState({ key: "name", direction: "asc" });
+  const [page, setPage] = useState(1);
   const [locationOpen, setLocationOpen] = useState(false);
   const locationRef = useRef(null);
 
@@ -79,6 +81,11 @@ export default function App() {
 
   const running = crawlState === "running";
   const hasResults = businesses.length > 0 || crawlState === "complete";
+  const pageCount = Math.max(1, Math.ceil(visibleBusinesses.length / pageSize));
+  const currentPage = Math.min(page, pageCount);
+  const pageBusinesses = visibleBusinesses.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const firstResult = visibleBusinesses.length ? (currentPage - 1) * pageSize + 1 : 0;
+  const lastResult = Math.min(currentPage * pageSize, visibleBusinesses.length);
 
   async function refresh() {
     setCrawlState("running");
@@ -104,6 +111,7 @@ export default function App() {
   }
 
   function changeSort(key) {
+    setPage(1);
     setSort((current) => ({
       key,
       direction: current.key === key && current.direction === "asc" ? "desc" : "asc",
@@ -148,12 +156,12 @@ export default function App() {
           <div className="directory-header">
             <div className="section-heading">
               <h2 id="listings-title">Listings</h2>
-              {hasResults && <span>{visibleBusinesses.length} of {businesses.length}</span>}
+              {hasResults && <span>{firstResult}–{lastResult} of {visibleBusinesses.length} matching</span>}
             </div>
             <div className="controls">
               <label className="search-box">
                 <Search size={18} aria-hidden="true" />
-                <input aria-label="Search businesses" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search businesses…" />
+                <input aria-label="Search businesses" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search businesses…" />
               </label>
               <div className="location-select" ref={locationRef}>
                 <span>Location</span>
@@ -162,7 +170,7 @@ export default function App() {
                 </button>
                 {locationOpen && <div className="location-options" role="listbox" aria-label="Choose a location">
                   {[allLocations, ...cities].map((item) => (
-                    <button type="button" role="option" aria-selected={city === item} className={`location-option${city === item ? " selected" : ""}`} key={item} onClick={() => { setCity(item); setLocationOpen(false); }}>
+                    <button type="button" role="option" aria-selected={city === item} className={`location-option${city === item ? " selected" : ""}`} key={item} onClick={() => { setCity(item); setPage(1); setLocationOpen(false); }}>
                       {item}
                     </button>
                   ))}
@@ -176,7 +184,7 @@ export default function App() {
             <table>
               <thead><tr>{sortHeading("Business", "name")}{sortHeading("Activity", "department")}{sortHeading("Location", "location")}{sortHeading("Source", "url")}</tr></thead>
               <tbody>
-                {visibleBusinesses.map((business) => (
+                {pageBusinesses.map((business) => (
                   <tr key={business.id ?? business.url ?? business.name}>
                     <th scope="row"><span className="business-name"><span className="business-icon"><Building2 size={17} aria-hidden="true" /></span>{business.name || "Unnamed business"}</span></th>
                     <td>{business.department || "—"}</td>
@@ -206,6 +214,20 @@ export default function App() {
               </tbody>
             </table>
           </div>
+          {visibleBusinesses.length > pageSize && (
+            <nav className="pagination" aria-label="Listings pages">
+              <span className="pagination-summary">Showing {firstResult}–{lastResult} of {visibleBusinesses.length}</span>
+              <div className="pagination-controls">
+                <button type="button" className="page-button page-arrow" aria-label="Previous page" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
+                  <ChevronLeft size={17} aria-hidden="true" /><span>Previous</span>
+                </button>
+                <span className="page-indicator" aria-live="polite">Page {currentPage} of {pageCount}</span>
+                <button type="button" className="page-button page-arrow" aria-label="Next page" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>
+                  <span>Next</span><ChevronRight size={17} aria-hidden="true" />
+                </button>
+              </div>
+            </nav>
+          )}
         </section>
       </main>
     </>

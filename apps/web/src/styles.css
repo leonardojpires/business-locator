@@ -55,6 +55,12 @@ h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); font-weight: 650; letter-spac
 .location-option { display: block; width: 100%; padding: 9px 12px; border: 0; border-radius: 4px; color: #202923; background: transparent; font-size: 14px; text-align: left; white-space: nowrap; cursor: pointer; }
 .location-option:hover, .location-option:focus-visible { background: var(--tint); }
 .location-option.selected { color: #285d3b; background: #edf4ee; font-weight: 600; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 20px; border-top: 1px solid var(--line); }
+.pagination-summary, .page-indicator { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pagination-controls { display: flex; align-items: center; gap: 12px; }
+.page-button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; color: #285d3b; background: white; font-size: 13px; cursor: pointer; }
+.page-button:hover:not(:disabled) { border-color: #9db9a2; background: #f7faf7; }
+.page-button:disabled { color: #a4ada6; background: #f7f8f7; cursor: not-allowed; }
 
 .table-scroll { overflow-x: auto; border-radius: 0 0 7px 7px; }
 table { width: 100%; min-width: 550px; border-collapse: collapse; text-align: left; }
@@ -104,6 +110,8 @@ tbody td.message { padding-block: 34px; font-size: 1rem; white-space: normal; }
   .directory-header { padding: 14px; }
   .controls, .search-box { width: 100%; }
   .search-box input { flex: 1; }
+  .pagination { align-items: flex-start; flex-direction: column; padding: 13px 14px; }
+  .pagination-controls { width: 100%; justify-content: space-between; gap: 8px; }
   table:has(.message) { min-width: 0; }
   table:has(.message) th { padding-inline: 8px; }
   .skeleton-row { grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
